@@ -1,0 +1,4 @@
+# (format `<path> <name>`) The image the script runs on, and the paths it
+# shares with rules/pbw.
+../../images/pebble pebble
+../lib/pebble.sh pebble.sh

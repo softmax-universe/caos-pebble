@@ -1,0 +1,7 @@
+# rules/pbw: build a Pebble app's .pbw against rules/sdk (pbw.sh says how).
+HELP=<<END
+Build a Pebble app (the directory holding package.json and wscript) with pebble build, against rules/sdk's output. Returns the app's .pbw, build.log and timings.txt.
+@param project The directory holding package.json and wscript, whole.
+@param sdk rules/sdk's output.
+END
+curry --base:@=DEEP-DEPS/pebble --worker1:@=pbw.sh --pebble-lib:@=DEEP-DEPS/pebble.sh --help=$HELP

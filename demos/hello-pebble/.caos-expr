@@ -1,0 +1,5 @@
+# The demo app, built by rules/app (rules/pbw against the pinned SDK).
+# Evaluating this directory IS the build: eval-path gives the hash of a tree
+# holding hello-pebble.pbw. A repository of your own names the rule by
+# locator instead of DEPS (README.md).
+run --base:@=DEEP-DEPS/app --project:@=project
