@@ -1,0 +1,14 @@
+# rules/app: rules/pbw's script with `sdk` bound to this repository's pinned
+# SDK, so a caller passes only its project and gets the SDK with the
+# caos-pebble commit it pins. The SDK job's inputs are only these versions,
+# so every app that uses this rule shares one cached install. To build
+# against another SDK, run rules/sdk and rules/pbw yourself.
+#
+# It curries the image itself rather than rules/pbw, because a curry cannot
+# bind rules/pbw's `help` again, and its help would still ask for `sdk`.
+HELP=<<END
+Build a Pebble app (the directory holding package.json and wscript) with pebble build, against the SDK this caos-pebble commit pins (SDK 4.44, pebble-tool 5.5.1). Returns the app's .pbw (named after package.json's name), build.log and timings.txt. For another SDK, use rules/sdk and rules/pbw.
+@param project The directory holding package.json and wscript, whole.
+END
+SDK=run --base:@=DEEP-DEPS/sdk --version=4.44 --tool-version=5.5.1
+curry --base:@=DEEP-DEPS/pebble --worker1:@=DEEP-DEPS/pbw.sh --pebble-lib:@=DEEP-DEPS/pebble.sh --sdk=$SDK --help=$HELP

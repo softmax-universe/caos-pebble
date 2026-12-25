@@ -1,0 +1,18 @@
+{
+  "name": "hello-pebble",
+  "author": "caos",
+  "version": "1.0.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Hello caos",
+    "uuid": "2b8e9c51-4f0a-4d3e-9a57-0c6d1e7f3a42",
+    "sdkVersion": "3",
+    "enableMultiJS": false,
+    "targetPlatforms": ["aplite", "basalt", "chalk", "diorite", "emery"],
+    "watchapp": { "watchface": false },
+    "messageKeys": [],
+    "resources": { "media": [] }
+  }
+}

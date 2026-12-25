@@ -1,0 +1,8 @@
+# rules/sdk: pebble-tool and one Pebble SDK, installed (sdk.sh says how). The
+# one job that downloads; rules/pbw builds against it.
+HELP=<<END
+Install pebble-tool (from PyPI, with uv) and one Pebble SDK with its ARM toolchain and JS dependencies (pebble sdk install). Returns pebble-sdk.tar, the installed tool and SDK at the paths rules/pbw unpacks them to, plus sdk.log. Installing the SDK means accepting Pebble's terms of use and developer license (https://developer.repebble.com/legal/).
+@param {string} [version] The SDK version (default 4.44). Pin one: latest would be cached at whatever it first meant.
+@param {string} [tool-version] The pebble-tool version (default 5.5.1).
+END
+curry --base:@=DEEP-DEPS/pebble --worker1:@=sdk.sh --pebble-lib:@=DEEP-DEPS/pebble.sh --help=$HELP

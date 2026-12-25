@@ -1,0 +1,6 @@
+# (format `<path> <name>`) The image, rules/pbw's script and the paths it
+# shares with rules/sdk, and rules/sdk itself.
+../../images/pebble pebble
+../pbw/pbw.sh pbw.sh
+../lib/pebble.sh pebble.sh
+../sdk sdk
