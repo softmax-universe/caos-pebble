@@ -1,0 +1,5 @@
+# (format `<path> <name>`) The image, the paths rules/sdk installed to, and
+# rules/sdk itself.
+../../images/pebble pebble
+../lib/pebble.sh pebble.sh
+../sdk sdk
