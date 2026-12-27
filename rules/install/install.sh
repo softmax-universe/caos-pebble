@@ -63,9 +63,9 @@ cp -L "$pbw" "/tmp/$name"
 if [ ! -s /secret/pebble-login ]; then
   fail_with 'no login' \
     "install: no pebble-login secret is granted to rules/install." \
-    "Run 'pebble login' on your own machine, then add its" \
-    "oauth_firebase/firebase_oauth_storage.json to your caos secret store as" \
-    "'pebble-login', with this rule as its reader (README.md, 'Installing on a watch')."
+    "On your own machine, run" \
+    "  nix run github:softmax-universe/caos-pebble#login -- --secrets-dir <your secrets directory>" \
+    "then caos-cli secrets-push that directory (README.md, 'Installing on a watch')."
 fi
 if ! python3 -c 'import json, sys; sys.exit(0 if json.load(open(sys.argv[1])).get("refresh_token") else 1)' /secret/pebble-login 2>/dev/null; then
   fail_with 'bad login' "install: the pebble-login secret is not the JSON 'pebble login' writes, or it has no refresh_token"
