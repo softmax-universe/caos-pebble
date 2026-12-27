@@ -15,7 +15,7 @@ Usage: caos-pebble-login --secrets-dir DIR [--reader LOCATOR] [PEBBLE_LOGIN_ARGS
 
 Signs in with pebble-tool $PEBBLE_TOOL_VERSION ('pebble login', which opens a
 browser), then writes the login as a caos secret:
-  DIR/values/pebble-login.json  the file 'pebble login' writes (it holds a refresh token)
+  DIR/data/pebble-login.json  the file 'pebble login' writes (it holds a refresh token)
   DIR/pebble-login              its spec: name, value:@=, and the reader; written
                                 only if absent, so its entropy and reader are kept
 Then push DIR with caos-cli secrets-push.
@@ -76,14 +76,14 @@ fi
 
 mkdir -p "$secrets_dir/values"
 chmod 700 "$secrets_dir/values"
-value=$secrets_dir/values/pebble-login.json
+value=$secrets_dir/data/pebble-login.json
 (umask 077 && cp "$cred" "$value.tmp" && mv "$value.tmp" "$value")
 echo "wrote $value"
 spec=$secrets_dir/pebble-login
 if [ -e "$spec" ]; then
   echo "kept $spec"
 else
-  (umask 077 && printf 'name=pebble-login\nvalue:@=values/pebble-login.json\nreader:@@=%s\n' "$reader" > "$spec")
+  (umask 077 && printf 'name=pebble-login\nvalue:@=data/pebble-login.json\nreader:@@=%s\n' "$reader" > "$spec")
   echo "wrote $spec"
 fi
 cat <<EOF
