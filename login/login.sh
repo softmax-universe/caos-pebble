@@ -74,8 +74,12 @@ if ! python3 -c 'import json, sys; sys.exit(0 if json.load(open(sys.argv[1])).ge
   exit 1
 fi
 
-mkdir -p "$secrets_dir/values"
-chmod 700 "$secrets_dir/values"
+# data/: where value files sit, out of the top level, which secrets-push reads
+# as specs. Made private only if this creates it.
+if [ ! -d "$secrets_dir/data" ]; then
+  mkdir -p "$secrets_dir/data"
+  chmod 700 "$secrets_dir/data"
+fi
 value=$secrets_dir/data/pebble-login.json
 (umask 077 && cp "$cred" "$value.tmp" && mv "$value.tmp" "$value")
 echo "wrote $value"
