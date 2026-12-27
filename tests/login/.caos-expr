@@ -1,2 +1,0 @@
-IMG=run --base:@=DEEP-DEPS/flake-builder --in:@=image --lock:@=DEEP-DEPS/flake.lock
-run --base=$IMG --salt=1
