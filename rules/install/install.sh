@@ -24,49 +24,52 @@ caos get /cas/args/pebble-lib
 
 res=/tmp/out
 mkdir -p "$res"
-# answer [failed]: stdin becomes stdout; with an argument, the call failed.
-answer() {
-  cat > "$res/stdout"
+# finish [why]: answer with $res/stdout as written; with `why`, the call
+# failed. fail_with WHY LINE...: answer with LINEs, failed.
+finish() {
   [ $# -eq 0 ] || printf '%s\n' "$1" > "$res/failed"
   caos put "$res" /cas/out
   exit 0
 }
+fail_with() {
+  local why=$1; shift
+  printf '%s\n' "$@" > "$res/stdout"
+  finish "$why"
+}
 
 timeout=$(arg timeout 300)
-[[ $timeout =~ ^[0-9]+$ ]] || echo "install: timeout must be a number of seconds, got '$timeout'" | answer 'bad timeout'
+[[ $timeout =~ ^[1-9][0-9]*$ ]] || fail_with 'bad timeout' "install: timeout must be a number of seconds, got '$timeout'"
 
 # The app.
 if [ ! -e /cas/args/root ] && [ ! -L /cas/args/root ]; then
-  echo "install: nothing is at root: root is the .pbw, or the tree rules/app returned (eval-path its directory and pass the hash)" | answer 'no root'
+  fail_with 'no root' "install: nothing is at root: root is the .pbw, or the tree rules/app returned (eval-path its directory and pass the hash)"
 fi
 caos get -r /cas/args/root
 if [ -d /cas/args/root ]; then
   if [ -e /cas/args/root/package.json ] || [ -e /cas/args/root/wscript ]; then
-    echo "install: root is a Pebble project, not a built app. Build it with rules/app and pass what that returns." | answer 'root is a project'
+    fail_with 'root is a project' "install: root is a Pebble project, not a built app. Build it with rules/app and pass what that returns."
   fi
   mapfile -t pbws < <(find /cas/args/root/ -maxdepth 1 -name '*.pbw' | sort)
-  [ ${#pbws[@]} -eq 1 ] || echo "install: root holds ${#pbws[@]} .pbw files at its top level; it must hold exactly one" | answer 'no single pbw'
+  [ ${#pbws[@]} -eq 1 ] || fail_with 'no single pbw' "install: root holds ${#pbws[@]} .pbw files at its top level; it must hold exactly one"
   pbw=${pbws[0]}
+  name=$(basename "$pbw")
 else
   pbw=/cas/args/root
+  name=app.pbw
 fi
-name=$(basename "$pbw")
-[ "$name" = root ] && name=app.pbw
 cp -L "$pbw" "/tmp/$name"
 
 # The login, where pebble-tool looks for it (util.get_persist_dir).
 if [ ! -s /secret/pebble-login ]; then
-  { echo "install: no pebble-login secret is granted to rules/install."
-    echo "Run 'pebble login' on your own machine, then add its"
-    echo "oauth_firebase/firebase_oauth_storage.json to your caos secret store as"
-    echo "'pebble-login', with this rule as its reader (README.md, 'Installing on a watch')."
-  } | answer 'no login'
+  fail_with 'no login' \
+    "install: no pebble-login secret is granted to rules/install." \
+    "Run 'pebble login' on your own machine, then add its" \
+    "oauth_firebase/firebase_oauth_storage.json to your caos secret store as" \
+    "'pebble-login', with this rule as its reader (README.md, 'Installing on a watch')."
 fi
-python3 - /secret/pebble-login <<'EOF' || echo "install: the pebble-login secret is not the JSON 'pebble login' writes, or it has no refresh_token" | answer 'bad login'
-import json, sys
-d = json.load(open(sys.argv[1]))
-sys.exit(0 if d.get("refresh_token") else 1)
-EOF
+if ! python3 -c 'import json, sys; sys.exit(0 if json.load(open(sys.argv[1])).get("refresh_token") else 1)' /secret/pebble-login 2>/dev/null; then
+  fail_with 'bad login' "install: the pebble-login secret is not the JSON 'pebble login' writes, or it has no refresh_token"
+fi
 
 caos get -r /cas/args/sdk
 tar -xf /cas/args/sdk/pebble-sdk.tar -C /
@@ -84,7 +87,8 @@ set -e
 rm -f "$persist/oauth_firebase/firebase_oauth_storage.json"
 
 if grep -q 'App install succeeded' "$log"; then
-  { echo "Installed $name on the watch."; echo; cat "$log"; } | answer
+  { echo "Installed $name on the watch."; echo; cat "$log"; } > "$res/stdout"
+  finish
 fi
 {
   if [ $status -eq 124 ]; then
@@ -96,4 +100,5 @@ fi
     echo "install: pebble install did not report success (exit $status)."
   fi
   echo; tail -n 50 "$log"
-} | answer 'install failed'
+} > "$res/stdout"
+finish 'install failed'
