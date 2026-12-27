@@ -38,6 +38,7 @@ run --base:@@=github:softmax-universe/caos-pebble?rev=<sha>&dir=rules/pbw --proj
 | [`rules/app`](rules/app/.caos-expr) | `project` | what `rules/pbw` returns, built against `rules/sdk` at SDK 4.44 and pebble-tool 5.5.1 | the project changes |
 | [`rules/sdk`](rules/sdk/sdk.sh) | `version` (default `4.44`), `tool-version` (default `5.5.1`) | `pebble-sdk.tar`: pebble-tool, installed with uv, and the SDK `pebble sdk install` installs (sdk-core, its Python venv and node_modules, the ARM toolchain); `sdk.log` | a version changes, or this repository's image or rules do |
 | [`rules/pbw`](rules/pbw/pbw.sh) | `project`, `sdk` | `<name>.pbw`, `build.log`, `timings.txt` | the project changes |
+| [`rules/install`](rules/install/install.sh) | `root` (a `.pbw`, or what `rules/app` returns), `timeout` (default 300 s) | a tool's answer: `stdout`, `install.log`, `failed` when it did not install | every call (`request-id`) |
 
 `rules/sdk` is the only job that downloads (PyPI, and Core Devices' SDK
 server). Pin both versions: `latest` would be cached at whatever it meant
