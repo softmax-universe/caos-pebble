@@ -23,7 +23,8 @@ Then push DIR with caos-cli secrets-push.
   --secrets-dir DIR  your caos secrets directory (required)
   --reader LOCATOR   the tool granted the secret (default: rules/install on
                      caos-pebble's main branch)
-Other arguments go to 'pebble login', e.g. --no-open-browser over SSH.
+Other arguments go to 'pebble login', e.g. --no-open-browser over SSH, where
+the sign-in returns to localhost:60000: forward it (ssh -L 60000:localhost:60000).
 EOF
 }
 
