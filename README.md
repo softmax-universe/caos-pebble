@@ -130,8 +130,10 @@ here. Move it with `caos-std/flake-update` on this directory.
 ## Not yet
 
 - Running the app: the Pebble emulator (QEMU, which `pebble sdk install`
-  also fetches) and screenshots, and installing on a watch through the
-  phone app.
+  also fetches) and screenshots.
+- `rules/install` has not yet installed on a real watch: it is checked up to
+  the missing secret. Users report the iOS app's developer connection never
+  reaching the relay (Rebble forum, June 2026); Android is untested too.
 - PebbleKit JS with npm dependencies: `pebble build` runs npm for a
   project's `dependencies`, which works (workers have the network) but is
   not cached separately from the build.
