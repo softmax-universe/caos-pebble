@@ -1,0 +1,18 @@
+# rules/install: install a built .pbw on a watch through the phone's
+# CloudPebble developer connection (install.sh says how). A tool, not a build
+# rule: it has an effect, so it declares `@request-id` and answers with
+# stdout (and `failed`), as caos' std tools do.
+#
+# The `pebble-login` secret is granted to this directory, so everything that
+# runs here is bound here: the image, the script and the SDK (pinned as
+# rules/app pins it). A caller passes only the .pbw, which pebble-tool reads
+# as data. Building stays in rules/app, an ungranted job, because a project's
+# wscript is code.
+HELP=<<END
+Install a built Pebble app on your watch through the Pebble phone app's CloudPebble developer connection, with pebble-tool (SDK 4.44, pebble-tool 5.5.1, as rules/app). `root` is the .pbw, or the tree rules/app returns (eval-path the directory that builds it and pass the hash). It needs the `pebble-login` secret granted to this rule (README.md, "Installing on a watch"), and on the phone the same Pebble account signed in, with Dev Connection on for the watch. Waits for the phone up to `timeout` seconds. Returns pebble-tool's log; a failed install is a result marked failed, saying why.
+@param {string} [timeout] Seconds to wait for the phone and the install (default 300).
+@root
+@request-id
+END
+SDK=run --base:@=DEEP-DEPS/sdk --version=4.44 --tool-version=5.5.1
+curry --base:@=DEEP-DEPS/pebble --worker1:@=install.sh --pebble-lib:@=DEEP-DEPS/pebble.sh --sdk=$SDK --help=$HELP
