@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -uo pipefail
+export HOME=/tmp/h
+mkdir -p "$HOME" /tmp/out
+{
+  echo "== --help"; caos-pebble-login --help; echo "exit $?"
+  echo "== no --secrets-dir"; caos-pebble-login; echo "exit $?"
+  echo "== login --no-open-browser, 90 s"
+  timeout 90 caos-pebble-login --secrets-dir /tmp/secrets --no-open-browser </dev/null; echo "exit $?"
+  echo "== secrets dir"; ls -laR /tmp/secrets 2>&1
+  echo "== uv cache"; ls /tmp/h/.cache/uv 2>&1 | head
+} > /tmp/out/log 2>&1
+caos put /tmp/out /cas/out
