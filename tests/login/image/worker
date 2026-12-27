@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -uo pipefail
-export HOME=/tmp/h
+export HOME=/tmp/h PYTHONUNBUFFERED=1 PYTHONWARNINGS=ignore
 mkdir -p "$HOME" /tmp/out
 {
   echo "== --help"; caos-pebble-login --help; echo "exit $?"
