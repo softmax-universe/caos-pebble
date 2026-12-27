@@ -76,7 +76,8 @@ Once:
 
    It runs `pebble login` (pebble-tool 5.5.1, with uv, against a HOME of its
    own, so your own pebble-tool data is untouched), which opens a browser;
-   pass `--no-open-browser` over SSH. Then it writes
+   over SSH pass `--no-open-browser` and forward the port the sign-in
+   returns to (`ssh -L 60000:localhost:60000`). Then it writes
    `data/pebble-login.json`, the `firebase_oauth_storage.json` that
    `pebble login` writes, and, if absent, the spec `pebble-login`:
 
