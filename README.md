@@ -134,7 +134,9 @@ rev, and runs caos' `deep-deps` over the tree, so any directory can name
 what it depends on in a `DEPS` file and find it at `DEEP-DEPS/<name>`.
 
 The root [`flake.lock`](flake.lock) is the one nixpkgs pin for every image
-here. Move it with `caos-std/flake-update` on this directory.
+here. Move it with `caos-std/flake-update` on this directory. The root
+[`flake.nix`](flake.nix) also has the one package for your own machine,
+`login` ([`login/`](login/login.sh)); the images read only the lock.
 
 ## Not yet
 
