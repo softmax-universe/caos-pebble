@@ -102,6 +102,6 @@ fi
   else
     echo "install: pebble install did not report success (exit $status)."
   fi
-  echo; tail -n 50 "$log"
+  echo; tail -n 80 "$log"
 } > "$res/stdout"
 finish 'install failed'
