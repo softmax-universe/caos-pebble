@@ -78,10 +78,13 @@ mkdir -p "$persist/oauth_firebase"
 (umask 077; cp /secret/pebble-login "$persist/oauth_firebase/firebase_oauth_storage.json")
 
 # pebble-tool waits for the phone with no timeout of its own, and its exit
-# status is not documented, so success is the line it prints.
+# status is not documented, so success is the line it prints. Unbuffered, so
+# what it printed survives the timeout; stopped with SIGINT, so Python prints
+# a traceback showing where it was waiting (SIGKILL 10 s later if it ignores
+# that).
 log=$res/install.log
 set +e
-timeout "$timeout" pebble install --cloudpebble "/tmp/$name" </dev/null >"$log" 2>&1
+PYTHONUNBUFFERED=1 timeout -s INT -k 10 "$timeout" pebble install --cloudpebble "/tmp/$name" </dev/null >"$log" 2>&1
 status=$?
 set -e
 rm -f "$persist/oauth_firebase/firebase_oauth_storage.json"
