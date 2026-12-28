@@ -78,10 +78,17 @@ mkdir -p "$persist/oauth_firebase"
 (umask 077; cp /secret/pebble-login "$persist/oauth_firebase/firebase_oauth_storage.json")
 
 # pebble-tool waits for the phone with no timeout of its own, and its exit
-# status is not documented, so success is the line it prints.
+# status is not documented, so success is the line it prints. Unbuffered, so
+# what it printed survives the timeout; stopped with SIGINT, so Python prints
+# a traceback showing where it was waiting (SIGKILL 10 s later if it ignores
+# that).
 log=$res/install.log
+# Which account the login is: the relay pairs tool and phone by user ID, and
+# one email can be two accounts under different identity providers.
+PYTHONUNBUFFERED=1 timeout 60 pebble login --status </dev/null 2>&1 \
+  | grep -E '^(Firebase login status|Email|Identity provider|User ID):' >"$log" || true
 set +e
-timeout "$timeout" pebble install --cloudpebble "/tmp/$name" </dev/null >"$log" 2>&1
+PYTHONUNBUFFERED=1 timeout -s INT -k 10 "$timeout" pebble install --cloudpebble "/tmp/$name" </dev/null >>"$log" 2>&1
 status=$?
 set -e
 rm -f "$persist/oauth_firebase/firebase_oauth_storage.json"
@@ -91,14 +98,14 @@ if grep -q 'App install succeeded' "$log"; then
   finish
 fi
 {
-  if [ $status -eq 124 ]; then
+  if [ $status -eq 124 ] || [ $status -eq 137 ]; then
     echo "install: gave up after ${timeout}s."
     if grep -q 'Waiting for phone' "$log"; then
-      echo "The phone never connected: in the Pebble app, sign in to the same account and turn on Dev Connection for the watch (Devices tab, the watch's menu) while the watch is connected."
+      echo "The phone never connected. The phone app joins the relay when Dev Connection is turned on, not while it stays on: run this again and, once it is waiting, turn Dev Connection off and on (Pebble app, Devices tab, the watch's menu), signed in to the same account, with the watch connected."
     fi
   else
     echo "install: pebble install did not report success (exit $status)."
   fi
-  echo; tail -n 50 "$log"
+  echo; tail -n 80 "$log"
 } > "$res/stdout"
 finish 'install failed'

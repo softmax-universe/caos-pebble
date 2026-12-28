@@ -109,11 +109,19 @@ runs `rules/app`, which gives a hash), and run the rule with that hash as
 run sources/caos-pebble/00-base/rules/install  root=<hash>
 ```
 
+Once it is waiting (a few seconds in), turn Dev Connection off and on in the
+Pebble app. The phone joins the relay when Dev Connection is turned on, not
+while it stays on, so a tool that starts waiting after that is never paired.
+The relay also keeps one waiting tool per account: a second install replaces
+the first, which then ends with `Connection gracefully closed by peer`.
+
 `root` may also be a single `.pbw`, as `<hash>/<name>.pbw`. A Pebble project
 is refused: the job that holds your login runs nothing a caller wrote, and a
 project's `wscript` is code, so building stays in `rules/app`. pebble-tool
 waits for the phone without a limit of its own; the rule gives up after
-`timeout` seconds and says whether the phone ever connected.
+`timeout` seconds and says whether the phone ever connected. The log starts
+with the login's account (email, identity provider, user ID): the relay
+pairs by user ID, so the phone must be signed in to that same account.
 
 The LAN connection (`pebble install --phone <ip>`, port 9000 on the phone)
 is not used: a worker cannot reach a phone on your home network.
@@ -143,9 +151,7 @@ here. Move it with `caos-std/flake-update` on this directory. The root
 
 - Running the app: the Pebble emulator (QEMU, which `pebble sdk install`
   also fetches) and screenshots.
-- `rules/install` has not yet installed on a real watch: it is checked up to
-  the missing secret. Users report the iOS app's developer connection never
-  reaching the relay (Rebble forum, June 2026); Android is untested too.
+- `rules/install` has installed on one watch, through one phone, so far.
 - PebbleKit JS with npm dependencies: `pebble build` runs npm for a
   project's `dependencies`, which works (workers have the network) but is
   not cached separately from the build.
