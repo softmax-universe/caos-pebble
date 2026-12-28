@@ -75,7 +75,9 @@ caos get -r /cas/args/sdk
 tar -xf /cas/args/sdk/pebble-sdk.tar -C /
 if [ -d "$HOME/.pebble-sdk" ]; then persist=$HOME/.pebble-sdk; else persist=$XDG_DATA_HOME/pebble-sdk; fi
 mkdir -p "$persist/oauth_firebase"
-(umask 077; cp /secret/pebble-login "$persist/oauth_firebase/firebase_oauth_storage.json")
+# Written, not cp'd: cp keeps the secret's read-only mode, and pebble-tool
+# writes the file back when it refreshes an expired ID token.
+(umask 077; cat /secret/pebble-login > "$persist/oauth_firebase/firebase_oauth_storage.json")
 
 # pebble-tool waits for the phone with no timeout of its own, and its exit
 # status is not documented, so success is the line it prints. Unbuffered, so
