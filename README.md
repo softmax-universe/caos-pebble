@@ -38,6 +38,7 @@ run --base:@@=github:softmax-universe/caos-pebble?rev=<sha>&dir=rules/pbw --proj
 | [`rules/app`](rules/app/.caos-expr) | `project` | what `rules/pbw` returns, built against `rules/sdk` at SDK 4.44 and pebble-tool 5.5.1 | the project changes |
 | [`rules/sdk`](rules/sdk/sdk.sh) | `version` (default `4.44`), `tool-version` (default `5.5.1`) | `pebble-sdk.tar`: pebble-tool, installed with uv, and the SDK `pebble sdk install` installs (sdk-core, its Python venv and node_modules, the ARM toolchain); `sdk.log` | a version changes, or this repository's image or rules do |
 | [`rules/pbw`](rules/pbw/pbw.sh) | `project`, `sdk` | `<name>.pbw`, `build.log`, `timings.txt` | the project changes |
+| [`rules/install`](rules/install/install.sh) | `root` (a `.pbw`, or what `rules/app` returns), `timeout` (default 300 s) | a tool's answer: `stdout`, `install.log`, `failed` when it did not install | every call (`request-id`) |
 
 `rules/sdk` is the only job that downloads (PyPI, and Core Devices' SDK
 server). Pin both versions: `latest` would be cached at whatever it meant
@@ -53,6 +54,59 @@ and [developer license](https://developer.repebble.com/legal/sdk-license/index.h
 
 A warm `rules/pbw` run takes about 15 seconds, almost all of it unpacking
 the SDK; the build itself takes about a second.
+
+## Installing on a watch
+
+[`rules/install`](rules/install/.caos-expr) installs a built app through
+the Pebble phone app's CloudPebble developer connection: pebble-tool and the
+phone each connect out to Core Devices' relay
+(`wss://cloudpebble-proxy.repebble.com/tool-v2`), so a worker reaches a
+watch on any network. It is a tool rather than a build rule: it has an
+effect, so every call runs (`request-id`), and it answers as caos' std tools
+do, with `stdout` and `failed`.
+
+Once:
+
+1. On your own machine, `pebble login` (pebble-tool 5, Core Devices'). It
+   writes `oauth_firebase/firebase_oauth_storage.json` in pebble-tool's data
+   directory: `~/.local/share/pebble-sdk/` on Linux (`~/.pebble-sdk/` if that
+   exists), `~/Library/Application Support/Pebble SDK/` on macOS. The file
+   holds a refresh token, so this one copy keeps working; it is a login to
+   your Pebble account, so it goes only in your secret store.
+2. Add it to your caos secret store (caos SPEC.md, "Secrets") as a file such
+   as `pebble-login`, beside a copy of the JSON:
+
+   ```text
+   name=pebble-login
+   value:@=firebase_oauth_storage.json
+   reader:@@=git+https://github.com/softmax-universe/caos-pebble?ref=refs/heads/main&dir=rules/install
+   ```
+
+   and push it with `caos-cli secrets-push --dir=<your secrets directory>`.
+   The reader grants the rule as committed in main's newest 20 commits, and
+   the same tree wherever it is mounted; a grant does not follow the branch,
+   so push again after `rules/install` or what it mounts changes.
+3. On the phone, in the Pebble app: sign in to the same account (Settings,
+   General), and with the watch connected turn on Dev Connection for it
+   (Devices tab, the watch's menu).
+
+Then, each time: build the app (`eval-path` the directory whose `.caos-expr`
+runs `rules/app`, which gives a hash), and run the rule with that hash as
+`root`, for example from a session that imported this repository at
+`sources/caos-pebble/00-base`:
+
+```text
+run sources/caos-pebble/00-base/rules/install  root=<hash>
+```
+
+`root` may also be a single `.pbw`, as `<hash>/<name>.pbw`. A Pebble project
+is refused: the job that holds your login runs nothing a caller wrote, and a
+project's `wscript` is code, so building stays in `rules/app`. pebble-tool
+waits for the phone without a limit of its own; the rule gives up after
+`timeout` seconds and says whether the phone ever connected.
+
+The LAN connection (`pebble install --phone <ip>`, port 9000 on the phone)
+is not used: a worker cannot reach a phone on your home network.
 
 ## What the image holds
 
@@ -76,8 +130,10 @@ here. Move it with `caos-std/flake-update` on this directory.
 ## Not yet
 
 - Running the app: the Pebble emulator (QEMU, which `pebble sdk install`
-  also fetches) and screenshots, and installing on a watch through the
-  phone app.
+  also fetches) and screenshots.
+- `rules/install` has not yet installed on a real watch: it is checked up to
+  the missing secret. Users report the iOS app's developer connection never
+  reaching the relay (Rebble forum, June 2026); Android is untested too.
 - PebbleKit JS with npm dependencies: `pebble build` runs npm for a
   project's `dependencies`, which works (workers have the network) but is
   not cached separately from the build.
