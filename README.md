@@ -109,6 +109,12 @@ runs `rules/app`, which gives a hash), and run the rule with that hash as
 run sources/caos-pebble/00-base/rules/install  root=<hash>
 ```
 
+Once it is waiting (a few seconds in), turn Dev Connection off and on in the
+Pebble app. The phone joins the relay when Dev Connection is turned on, not
+while it stays on, so a tool that starts waiting after that is never paired.
+The relay also keeps one waiting tool per account: a second install replaces
+the first, which then ends with `Connection gracefully closed by peer`.
+
 `root` may also be a single `.pbw`, as `<hash>/<name>.pbw`. A Pebble project
 is refused: the job that holds your login runs nothing a caller wrote, and a
 project's `wscript` is code, so building stays in `rules/app`. pebble-tool
