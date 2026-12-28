@@ -101,7 +101,7 @@ fi
   if [ $status -eq 124 ] || [ $status -eq 137 ]; then
     echo "install: gave up after ${timeout}s."
     if grep -q 'Waiting for phone' "$log"; then
-      echo "The phone never connected: in the Pebble app, sign in to the same account and turn on Dev Connection for the watch (Devices tab, the watch's menu) while the watch is connected."
+      echo "The phone never connected. The phone app joins the relay when Dev Connection is turned on, not while it stays on: run this again and, once it is waiting, turn Dev Connection off and on (Pebble app, Devices tab, the watch's menu), signed in to the same account, with the watch connected."
     fi
   else
     echo "install: pebble install did not report success (exit $status)."
