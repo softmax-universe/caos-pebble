@@ -83,6 +83,10 @@ mkdir -p "$persist/oauth_firebase"
 # a traceback showing where it was waiting (SIGKILL 10 s later if it ignores
 # that).
 log=$res/install.log
+# Which account the login is: the relay pairs tool and phone by user ID, and
+# one email can be two accounts under different identity providers.
+PYTHONUNBUFFERED=1 timeout 60 pebble login --status </dev/null 2>&1 \
+  | grep -E '^(Firebase login status|Email|Identity provider|User ID):' >"$log" || true
 set +e
 PYTHONUNBUFFERED=1 timeout -s INT -k 10 "$timeout" pebble install --cloudpebble "/tmp/$name" </dev/null >"$log" 2>&1
 status=$?
