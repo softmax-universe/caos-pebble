@@ -88,7 +88,7 @@ log=$res/install.log
 PYTHONUNBUFFERED=1 timeout 60 pebble login --status </dev/null 2>&1 \
   | grep -E '^(Firebase login status|Email|Identity provider|User ID):' >"$log" || true
 set +e
-PYTHONUNBUFFERED=1 timeout -s INT -k 10 "$timeout" pebble install --cloudpebble "/tmp/$name" </dev/null >"$log" 2>&1
+PYTHONUNBUFFERED=1 timeout -s INT -k 10 "$timeout" pebble install --cloudpebble "/tmp/$name" </dev/null >>"$log" 2>&1
 status=$?
 set -e
 rm -f "$persist/oauth_firebase/firebase_oauth_storage.json"
