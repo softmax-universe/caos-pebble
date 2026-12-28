@@ -67,22 +67,32 @@ do, with `stdout` and `failed`.
 
 Once:
 
-1. On your own machine, `pebble login` (pebble-tool 5, Core Devices'). It
-   writes `oauth_firebase/firebase_oauth_storage.json` in pebble-tool's data
-   directory: `~/.local/share/pebble-sdk/` on Linux (`~/.pebble-sdk/` if that
-   exists), `~/Library/Application Support/Pebble SDK/` on macOS. The file
-   holds a refresh token, so this one copy keeps working; it is a login to
-   your Pebble account, so it goes only in your secret store.
-2. Add it to your caos secret store (caos SPEC.md, "Secrets") as a file such
-   as `pebble-login`, beside a copy of the JSON:
+1. On your own machine, sign in and write the secret into your caos secrets
+   directory (caos SPEC.md, "Secrets"):
+
+   ```bash
+   nix run github:softmax-universe/caos-pebble#login -- --secrets-dir <your secrets directory>
+   ```
+
+   It runs `pebble login` (pebble-tool 5.5.1, with uv, against a HOME of its
+   own, so your own pebble-tool data is untouched), which opens a browser;
+   over SSH pass `--no-open-browser` and forward the port the sign-in
+   returns to (`ssh -L 60000:localhost:60000`). Then it writes
+   `data/pebble-login.json`, the `firebase_oauth_storage.json` that
+   `pebble login` writes, and, if absent, the spec `pebble-login`:
 
    ```text
    name=pebble-login
-   value:@=firebase_oauth_storage.json
+   value:@=data/pebble-login.json
    reader:@@=git+https://github.com/softmax-universe/caos-pebble?ref=refs/heads/main&dir=rules/install
    ```
 
-   and push it with `caos-cli secrets-push --dir=<your secrets directory>`.
+   The value sits under `data/` because `secrets-push` reads every
+   top-level file as a spec. The file holds a refresh token, so this one
+   copy keeps working; it is a login to your Pebble account, so it goes only
+   in your secret store. Run it again to sign in afresh: it replaces the
+   value and keeps the spec, entropy included.
+2. Push the directory: `caos-cli secrets-push --dir=<your secrets directory>`.
    The reader grants the rule as committed in main's newest 20 commits, and
    the same tree wherever it is mounted; a grant does not follow the branch,
    so push again after `rules/install` or what it mounts changes.
@@ -125,7 +135,9 @@ rev, and runs caos' `deep-deps` over the tree, so any directory can name
 what it depends on in a `DEPS` file and find it at `DEEP-DEPS/<name>`.
 
 The root [`flake.lock`](flake.lock) is the one nixpkgs pin for every image
-here. Move it with `caos-std/flake-update` on this directory.
+here. Move it with `caos-std/flake-update` on this directory. The root
+[`flake.nix`](flake.nix) also has the one package for your own machine,
+`login` ([`login/`](login/login.sh)); the images read only the lock.
 
 ## Not yet
 
