@@ -94,7 +94,7 @@ if grep -q 'App install succeeded' "$log"; then
   finish
 fi
 {
-  if [ $status -eq 124 ]; then
+  if [ $status -eq 124 ] || [ $status -eq 137 ]; then
     echo "install: gave up after ${timeout}s."
     if grep -q 'Waiting for phone' "$log"; then
       echo "The phone never connected: in the Pebble app, sign in to the same account and turn on Dev Connection for the watch (Devices tab, the watch's menu) while the watch is connected."
