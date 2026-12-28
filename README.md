@@ -119,7 +119,9 @@ the first, which then ends with `Connection gracefully closed by peer`.
 is refused: the job that holds your login runs nothing a caller wrote, and a
 project's `wscript` is code, so building stays in `rules/app`. pebble-tool
 waits for the phone without a limit of its own; the rule gives up after
-`timeout` seconds and says whether the phone ever connected.
+`timeout` seconds and says whether the phone ever connected. The log starts
+with the login's account (email, identity provider, user ID): the relay
+pairs by user ID, so the phone must be signed in to that same account.
 
 The LAN connection (`pebble install --phone <ip>`, port 9000 on the phone)
 is not used: a worker cannot reach a phone on your home network.
